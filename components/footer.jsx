@@ -1,15 +1,8 @@
-import Link from 'next/link';
-
 export function Footer() {
     return (
-        <footer className="pt-16 pb-12 sm:pt-24 sm:pb-16">
-            <p className="text-sm">
-                <Link
-                    href="https://docs.netlify.com/frameworks/next-js/overview/"
-                    className="decoration-dashed text-primary underline-offset-8"
-                >
-                    Next.js on Netlify
-                </Link>
+        <footer className="border-t border-slate-900 bg-slate-950 py-6 text-center">
+            <p className="text-[10px] text-slate-600 font-mono tracking-wider">
+                CONFIDENTIAL // AUTHORIZED OPERATORS ONLY // © 2026 FRONTIER LABS
             </p>
         </footer>
     );
