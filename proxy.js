@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 
-export function middleware(request) {
+export function proxy(request) {
   const response = NextResponse.next();
   
   // Add security headers
@@ -20,8 +20,11 @@ export function middleware(request) {
   if (pathname.startsWith('/admin')) {
     const url = request.nextUrl.clone();
     url.pathname = '/';
-    response.headers.set('X-Blocked-Path', pathname);
-    return NextResponse.redirect(url);
+    const redirect = NextResponse.redirect(url);
+    // Copy headers set above onto the redirect, which is a new response object
+    response.headers.forEach((value, key) => redirect.headers.set(key, value));
+    redirect.headers.set('X-Blocked-Path', pathname);
+    return redirect;
   }
   
   // Example: Add custom header for API routes

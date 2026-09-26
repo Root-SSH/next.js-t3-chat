@@ -1,25 +1,23 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { getResourceSize } from 'utils';
 
 export function ImageWithSizeOverlay({ src, srcSet, sizes, overlayPosition }) {
-    const imageRef = useRef();
     const [imgSize, setImgSize] = useState(undefined);
 
-    const handleImageLoad = useCallback(() => {
-        const imgElement = imageRef.current;
-        if (imgElement?.complete) {
-            const size = getResourceSize(imgElement?.currentSrc);
-            setImgSize(size);
-        } else {
-            setImgSize(undefined);
-        }
+    const updateSize = useCallback((imgElement) => {
+        setImgSize(imgElement?.complete ? getResourceSize(imgElement.currentSrc) : undefined);
     }, []);
 
-    useEffect(() => {
-        handleImageLoad();
-    }, [handleImageLoad]);
+    // The image may already be loaded (e.g. from cache) before hydration, in which case
+    // onLoad never fires - so also check once when the element is attached.
+    const imageRef = useCallback(
+        (imgElement) => {
+            if (imgElement?.complete) updateSize(imgElement);
+        },
+        [updateSize]
+    );
 
     return (
         <div className="relative">
@@ -31,7 +29,7 @@ export function ImageWithSizeOverlay({ src, srcSet, sizes, overlayPosition }) {
                 >{`Size: ${Math.ceil(imgSize / 1024)}KB`}</span>
             )}
 
-            <img src={src} srcSet={srcSet} sizes={sizes} alt="Corgi" onLoad={handleImageLoad} ref={imageRef} />
+            <img src={src} srcSet={srcSet} sizes={sizes} alt="Corgi" onLoad={(e) => updateSize(e.currentTarget)} ref={imageRef} />
         </div>
     );
 }
