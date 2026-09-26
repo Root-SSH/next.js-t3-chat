@@ -13,7 +13,7 @@ const maxExtractLength = 200;
 const revalidateTTL = 60;
 
 const explainer = `
-This page perfoms a \`fetch\` on the server to get a random article from Wikipedia. 
+This page performs a \`fetch\` on the server to get a random article from Wikipedia. 
 The fetched data is then cached with a tag named "${tagName}" and a maximum age of ${revalidateTTL} seconds.
 
 ~~~jsx
@@ -28,7 +28,7 @@ async function RandomArticleComponent() {
 ~~~
 
 After the set time has passed, the first request for this page would trigger its rebuild in the background. When the new page is ready, subsequent requests would return the new page - 
-see [\`stale-white-revalidate\`](https://www.netlify.com/blog/swr-and-fine-grained-cache-control/).
+see [\`stale-while-revalidate\`](https://www.netlify.com/blog/swr-and-fine-grained-cache-control/).
 
 Alternatively, if the cache tag is explicitly invalidated by \`revalidateTag('${tagName}', 'max')\`, any page using that tag would be rebuilt in the background when requested. The \`'max'\` cacheLife profile (new in Next.js 16) enables background revalidation for long-lived content.
 
@@ -72,7 +72,7 @@ async function RandomWikiArticle() {
     }
 
     const content = await randomWiki.json();
-    let extract = content.extract;
+    let extract = content.extract ?? '';
     if (extract.length > maxExtractLength) {
         extract = extract.slice(0, extract.slice(0, maxExtractLength).lastIndexOf(' ')) + ' [...]';
     }
@@ -82,9 +82,11 @@ async function RandomWikiArticle() {
             <h3 className="text-2xl text-neutral-900">{content.title}</h3>
             <div className="text-lg font-bold">{content.description}</div>
             <p className="italic">{extract}</p>
-            <a target="_blank" rel="noopener noreferrer" href={content.content_urls.desktop.page}>
-                From Wikipedia
-            </a>
+            {content.content_urls?.desktop?.page && (
+                <a target="_blank" rel="noopener noreferrer" href={content.content_urls.desktop.page}>
+                    From Wikipedia
+                </a>
+            )}
         </Card>
     );
 }

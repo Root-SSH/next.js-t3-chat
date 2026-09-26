@@ -13,7 +13,7 @@ export function RandomQuote() {
         const fetchQuote = async () => {
             try {
                 const response = await fetch(randomQuoteUrl, { cache: 'no-store' });
-                if (response) {
+                if (response.ok) {
                     const data = await response.json();
                     setQuote(data);
                     setTime(new Date().toLocaleString());
